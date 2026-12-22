@@ -9,7 +9,7 @@ export function AuthEntry({ workspace, demoEnabled, error }: { workspace: Worksp
     <div className="auth-entry-card">
       <div className="auth-entry-brand">
         <span className="brand-mark"><Icon name="sparkle" /></span>
-        <div><strong>Twiggy Genie</strong><small>FOOD COMMERCE</small></div>
+        <div><strong>Twiggy Genie</strong><small>Food ordering</small></div>
       </div>
       <div className="auth-entry-heading"><h1>Sign in to Twiggy Genie</h1>
         <p>Access your meal preferences, cart and orders.</p></div>

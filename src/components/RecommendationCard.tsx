@@ -6,6 +6,7 @@ import { Icon } from "./Icon";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { WishlistButton } from "./WishlistButton";
 import { DishDietBadge, DishRating } from "./DishBadges";
+import { FoodPhoto } from "./FoodPhoto";
 
 export function RecommendationCard({ recommendation: r, busy, onAdd, workspace }: {
   recommendation: Recommendation; busy: boolean; onAdd: (dishId: string) => Promise<unknown>;
@@ -13,6 +14,7 @@ export function RecommendationCard({ recommendation: r, busy, onAdd, workspace }
 }) {
   const [added, setAdded] = useState(false);
   return <div className="recommendation-card dish-card">
+    <FoodPhoto name={r.name} cuisine={r.cuisine} />
     <div className="recommendation-heading"><strong>{r.name}</strong><strong>₹{r.price}</strong></div>
     <p>{r.restaurantName} · {r.cuisine}</p>
     <div className="dish-badge-row">{r.vegType && <DishDietBadge type={r.vegType} />}<DishRating rating={r.rating} /></div>

@@ -6,24 +6,18 @@ export function Navbar({ user, busy, onProfile, onMcp, onAddresses, onSwitchAcco
   user: PublicUser; busy: boolean;
   onProfile: () => void; onMcp: () => void; onAddresses: () => void; onSwitchAccount: () => void;
 }) {
-  return <header className="topbar">
-    <div className="topbar-inner">
-      <div className="brand">
-        <span className="brand-mark"><Icon name="sparkle" /></span>
-        <div><strong>Twiggy Genie</strong><small>FOOD COMMERCE</small></div>
-      </div>
-      <div className="nav-actions">
-        <div className="user-chips">
-            <span><Icon name="pin" />{user.city}</span>
-            <span><Icon name="leaf" />{user.diet}</span>
-            <span className="allergen-chip"><Icon name="shield" />{user.allergens.length ? user.allergens.join(", ") : "No allergens"}</span>
-            <span><Icon name="wallet" />₹{user.defaultBudget}</span>
-        </div>
-        <button className="nav-icon" onClick={onProfile} title="Your profile" aria-label="Your profile"><Icon name="sliders" /><span>Profile</span></button>
-        <button className="nav-icon" onClick={onMcp} title="MCP connection" aria-label="MCP connection"><Icon name="plug" /><span>MCP</span></button>
-        <AccountPill user={user} busy={busy} onAddresses={onAddresses}
-          onPreferences={onProfile} onSwitchAccount={onSwitchAccount} />
-      </div>
+  return <nav className="studio-nav" aria-label="Account and preferences">
+    <div className="user-chips">
+      <span><Icon name="pin" /><small>City</small> {user.city}</span>
+      <span><Icon name="leaf" /><small>Diet</small> {user.diet}</span>
+      <span><Icon name="shield" /><small>Allergies</small> {user.allergens.length ? user.allergens.join(", ") : "None"}</span>
+      <span><Icon name="wallet" /><small>Budget</small> ₹{user.defaultBudget.toLocaleString("en-IN")}</span>
     </div>
-  </header>;
+    <div className="nav-actions">
+      <button className="nav-icon" onClick={onProfile} aria-label="Your profile"><Icon name="sliders" /><span>Profile</span></button>
+      <button className="nav-icon" onClick={onMcp} aria-label="MCP connection"><Icon name="plug" /><span>MCP</span></button>
+      <AccountPill user={user} busy={busy} onAddresses={onAddresses}
+        onPreferences={onProfile} onSwitchAccount={onSwitchAccount} />
+    </div>
+  </nav>;
 }

@@ -4,6 +4,7 @@ import test from "node:test";
 import { allowsDish, enforceBudget, sanitizeCatalogName, sanitizeDishDescription } from "../src/lib/guardrails.ts";
 import { deliveryEtaMinutes, distanceKm } from "../src/lib/geo.ts";
 import { CommerceError } from "../src/lib/errors.ts";
+import { DEFAULT_DISH_IMAGE, getDishImageUrl } from "../src/lib/dishImages.ts";
 
 const root = new URL("../", import.meta.url);
 const readSchema = async (name) => (await readFile(new URL(`prisma/${name}`, root), "utf8")).replace(/\r\n/g, "\n");
@@ -54,4 +55,19 @@ test("delivery estimates include at least ten minutes of travel", () => {
   assert.equal(distanceKm(location, location), 0);
   assert.equal(deliveryEtaMinutes(15, location, location), 25);
   assert.ok(deliveryEtaMinutes(15, location, { lat: 13.0716, lng: 77.5946 }) > 25);
+});
+
+test("dish photos resolve to bundled files, including the default", async () => {
+  const examples = [
+    ["Mysore Masala Dosa", "dosa"], ["Veg Dum Biryani", "veg-biryani"], ["Chicken Biryani", "biryani"],
+    ["Paneer Tikka Salad", "paneer-tikka"], ["Gulab Jamun", "gulab-jamun"], ["Pani Puri", "pani-puri"],
+    ["Peanut Chikki", "chikki"], ["Fruit Custard", "custard"], ["Hakka Noodles", "noodles"],
+  ];
+  for (const [name, file] of examples) {
+    const url = getDishImageUrl(name);
+    assert.equal(url, `/food/${file}.webp`);
+    await access(new URL(`public${url}`, root));
+  }
+  assert.equal(getDishImageUrl("Unknown dish"), DEFAULT_DISH_IMAGE);
+  await access(new URL(`public${DEFAULT_DISH_IMAGE}`, root));
 });

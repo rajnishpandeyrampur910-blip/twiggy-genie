@@ -7,6 +7,7 @@ import type { CatalogDishGroup, CatalogDishOffer, CatalogDishPage, CatalogOfferL
 import { Icon } from "./Icon";
 import { WishlistButton } from "./WishlistButton";
 import { DishDietBadge, DishRating } from "./DishBadges";
+import { FoodPhoto } from "./FoodPhoto";
 
 function tags(dish: CatalogDishOffer) {
   return [...(dish.jainFriendly ? ["Jain-friendly"] : []),
@@ -18,6 +19,7 @@ function DishGroupCard({ group, onChoose, workspace }: {
 }) {
   const dish = group.representative;
   return <article className="catalog-dish-card dish-card">
+    <FoodPhoto name={dish.name} cuisine={dish.restaurant.cuisine} />
     <button className="catalog-dish-title" onClick={onChoose}>{group.name}</button>
     <div className="catalog-dish-price">From ₹{dish.price}</div>
     <div className="dish-badge-row"><DishDietBadge type={dish.vegType} /><DishRating rating={dish.rating} /></div>
@@ -53,6 +55,7 @@ function DishComparison({ name, offers, loading, error, sort, onSort, onBack, wo
     {error && <p className="inline-error" role="alert">{error}</p>}
     {offers && !offers.length && <p className="empty-text">No matching restaurants in this city.</p>}
     <div className="catalog-dish-list">{offers?.map((offer) => <article className="catalog-dish-card dish-card" key={offer.id}>
+      <FoodPhoto name={offer.name} cuisine={offer.restaurant.cuisine} />
       <strong>{offer.restaurant.name}</strong>
       <div className="dish-badge-row"><DishDietBadge type={offer.vegType} /><DishRating rating={offer.restaurant.rating} label="Restaurant rating" /></div>
       <p className="catalog-dish-meta">{offer.restaurant.city} · {offer.deliveryEtaMinutes} min</p>

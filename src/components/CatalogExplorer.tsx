@@ -4,14 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { useCatalogResource } from "@/hooks/useCatalogResource";
 import type { CatalogMenu, CatalogRestaurant } from "@/lib/ui-types";
+import type { StudioRestaurant } from "@/lib/studio-catalog-types";
 import { api } from "@/lib/client-api";
 import { Icon } from "./Icon";
 import { CatalogDishBrowser, type SelectedCatalogDish } from "./CatalogDishBrowser";
 import { CatalogFilters } from "./CatalogFilters";
 import { DishDietBadge, DishRating } from "./DishBadges";
+import { RestaurantCard } from "./RestaurantCard";
+import { FoodPhoto } from "./FoodPhoto";
 
 export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }: {
-  restaurants: CatalogRestaurant[]; workspace: Workspace;
+  restaurants: StudioRestaurant[]; workspace: Workspace;
   catalogSearch?: { query: string; scope?: string; revision: number } | null;
 }) {
   const [tab, setTab] = useState<"restaurants" | "menu">("restaurants");
@@ -22,7 +25,7 @@ export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }
   const [restaurantQuery, setRestaurantQuery] = useState("");
   const [restaurantMenuQuery, setRestaurantMenuQuery] = useState("");
   const [menuQuery, setMenuQuery] = useState<{ search: typeof catalogSearch; query: string } | null>(null);
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(6);
   const [selected, setSelected] = useState<CatalogRestaurant | null>(null);
   const [dishSelection, setDishSelection] = useState<{ search: typeof catalogSearch; dish: SelectedCatalogDish } | null>(null);
   const [dismissedSearch, setDismissedSearch] = useState<typeof catalogSearch>(null);
@@ -90,7 +93,7 @@ export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }
     }
     if (next.vegType !== undefined) setVegType(next.vegType);
     if (next.cuisine !== undefined) setCuisine(next.cuisine);
-    setLimit(5); setDishSelection(null);
+    setLimit(6); setDishSelection(null);
     if (next.city !== undefined || next.cuisine !== undefined) setSelected(null);
     scrollToTop();
   }
@@ -98,7 +101,7 @@ export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }
     setDismissedSearch(catalogSearch); setSelected(null); setDishSelection(null); setTab("menu"); scrollToTop();
   }
   function changeSearch(value: string) {
-    if (activeTab === "restaurants") { setRestaurantQuery(value); setLimit(5); }
+    if (activeTab === "restaurants") { setRestaurantQuery(value); setLimit(6); }
     else if (activeRestaurant) setRestaurantMenuQuery(value);
     else { setMenuQuery({ search: catalogSearch, query: value }); setDishSelection(null); }
     scrollToTop();
@@ -109,7 +112,8 @@ export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }
       <div className="catalog-pinned">
         <div className="panel-heading">
           <span className="heading-icon peach"><Icon name="book" /></span>
-          <div><h2>Catalog Explorer</h2><p>{restaurants.length} seeded restaurants</p></div>
+          <div><h2>Catalog Explorer</h2><p>{city === "All cities" ? `${restaurants.length} seeded restaurants` :
+            `${restaurants.filter((restaurant) => restaurant.city === city).length} restaurants in ${city} · ${restaurants.length} seeded overall`}</p></div>
         </div>
         <div className="catalog-toolbar">
           <div className="segmented catalog-tabs">
@@ -126,14 +130,8 @@ export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }
         {activeTab === "restaurants" ? <>
           <div className="list-caption"><span>RESTAURANTS</span><span>{restaurantMatches.loading ? "Loading…" : filtered.length + " results"}</span></div>
           {restaurantMatches.error && <p className="inline-error" role="alert">{restaurantMatches.error}</p>}
-          <div className="restaurant-list">{filtered.slice(0, limit).map((r, i) =>
-            <button className="restaurant-row" key={r.id} onClick={() => openMenu(r)}>
-              <span className={"food-tile tile-" + (i % 4)}><Icon name={i % 3 === 1 ? "leaf" : "bowl"} /></span>
-              <span className="restaurant-info"><strong>{r.name}</strong><small>{r.cuisine} · {r.city}</small>
-                <span className="restaurant-meta"><span className="rating"><Icon name="star" /> {r.rating.toFixed(1)}</span>
-                  <span className={r.isOpen ? "open-label" : "closed-label"}>{r.isOpen ? "Open" : "Closed"}</span></span></span>
-              <Icon name="chevron" className="row-chevron" />
-            </button>)}
+          <div className="restaurant-grid">{filtered.slice(0, limit).map((r) =>
+            <RestaurantCard key={r.id} restaurant={r} workspace={workspace} vegType={vegType} onOpen={() => openMenu(r)} />)}
             {!filtered.length && !restaurantMatches.loading && !restaurantMatches.error && <p className="empty-text">No restaurants match these filters.</p>}
           </div>
           {limit < filtered.length && <button className="more-button" onClick={() => setLimit(limit + 5)}>Show more <Icon name="down" /></button>}
@@ -151,6 +149,7 @@ export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }
           {!menu && !error && <p className="empty-text" role="status">Loading menu…</p>}
           {menu && !menuDishes.length && <p className="empty-text">No dishes match these filters.</p>}
           <div className="catalog-dish-list">{menuDishes.map((d) => <article className="catalog-dish-card dish-card" key={d.id}>
+            <FoodPhoto name={d.name} cuisine={activeRestaurant.cuisine} />
             <strong>{d.name}</strong><div className="catalog-dish-price">₹{d.price}</div>
             <div className="dish-badge-row"><DishDietBadge type={d.vegType} /><DishRating rating={d.rating} />
               {d.jainFriendly && <span className="catalog-tags"><span>Jain-friendly</span></span>}</div>

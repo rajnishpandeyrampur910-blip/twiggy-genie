@@ -9,6 +9,7 @@ import { OrderPreviewCard } from "./OrderPreviewCard";
 import { CartEnhancements } from "./CartEnhancements";
 import { OrderSupportActions } from "./OrderSupportActions";
 import { OrderProgress } from "./OrderProgress";
+import { OrderStatusPill } from "./OrderStatusPill";
 
 export function CartAndOrdersDrawer({ workspace, restaurants }: {
   workspace: Workspace; restaurants: CatalogRestaurant[];
@@ -63,8 +64,8 @@ export function CartAndOrdersDrawer({ workspace, restaurants }: {
       {!orders.length ? <div className="empty-orders"><Icon name="receipt" /><div><strong>No orders yet</strong>
         <p>Order updates will appear here in real time.</p></div></div> : orders.map((order) => {
         return <div className="order-track" key={order.orderId}>
-          <div className="track-heading"><strong>₹{order.totalAmount}</strong><span>{order.status.replaceAll("_", " ")}</span></div>
-          <small>#{order.orderId.slice(-8)}</small>
+          <div className="track-heading"><strong>₹{order.totalAmount.toLocaleString("en-IN")}</strong><OrderStatusPill status={order.status} /></div>
+          <small>Order #{order.orderId.slice(-8)}</small>
           <OrderProgress order={order} />
           <OrderSupportActions order={order} workspace={workspace} />
         </div>;

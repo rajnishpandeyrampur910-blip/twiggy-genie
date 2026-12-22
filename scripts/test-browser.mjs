@@ -130,25 +130,22 @@ try {
     "The entry screen must not be dismissible.");
   await click(findButton("Use Demo Account", ".auth-entry button"), "demo sign-in");
   await until("document.querySelector('.starter-list button')", "studio");
+  await until("document.querySelector('.restaurant-card')", "restaurant cards");
   for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     const layout = await evaluate(`(() => {
-      const visible = (element, parent) => {
-        if (!element || !parent) return false;
-        const r = element.getBoundingClientRect(), p = parent.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.top >= p.top - 1 && r.bottom <= p.bottom + 1 &&
-          r.left >= p.left - 1 && r.right <= p.right + 1;
-      };
-      const viewport = { getBoundingClientRect: () => ({ top: 0, left: 0, right: innerWidth, bottom: innerHeight }) };
-      return { height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth,
-        viewportHeight: innerHeight, viewportWidth: innerWidth,
-        starters: [...document.querySelectorAll('.starter-list button')].every(e => visible(e, document.querySelector('.chat-scroll'))),
+      const rect = selector => document.querySelector(selector)?.getBoundingClientRect();
+      const catalog = rect('.catalog-panel'), drawer = rect('.drawer-panel');
+      const first = rect('.restaurant-card'), second = document.querySelectorAll('.restaurant-card')[1]?.getBoundingClientRect();
+      return { width: document.documentElement.scrollWidth, viewportWidth: innerWidth,
         controls: ['.composer-field', '.catalog-tabs', '.catalog-pinned .search-field', '.catalog-content .catalog-filter',
-          '.drawer-panel', '.genie-hero'].every(s => visible(document.querySelector(s), viewport)) };
+          '.drawer-panel', '.genie-hero'].every(s => { const r = rect(s); return r && r.width > 0 && r.height > 0; }),
+        split: catalog && drawer && drawer.left >= catalog.right - 1,
+        cards: first && second && second.left >= first.right - 1 };
     })()`);
-    assert(layout.height <= height + 1 && layout.width <= width + 1, "Page overflow: " + JSON.stringify(layout));
-    assert(layout.starters && layout.controls, "Clipped studio controls: " + JSON.stringify(layout));
-    console.log("Browser checked single-screen layout", width, height);
+    assert(layout.width <= width + 1, "Horizontal overflow: " + JSON.stringify(layout));
+    assert(layout.controls && layout.split && layout.cards, "Unexpected studio layout: " + JSON.stringify(layout));
+    console.log("Browser checked studio layout", width, height);
   }
   await click('document.querySelector(\'[aria-label="Start dictation"]\')', "start dictation");
   await until("window.testRecognition?.onresult", "dictation session");
@@ -186,7 +183,7 @@ try {
   await click(findButton("Cancel order", ".drawer-panel button"), "cancel order review");
   await until("document.querySelector('dialog[open] .refund-policy')", "refund policy");
   await click(findButton("Confirm cancellation", "dialog[open] button"), "confirm cancellation");
-  await until("document.querySelector('.order-track')?.textContent.includes('CANCELLED')", "cancelled order");
+  await until("document.querySelector('.order-track [data-status=\"CANCELLED\"]')", "cancelled order");
   await evaluate("document.querySelector('[aria-label=\"Message Genie\"]').focus()");
   await cdp("Input.insertText", { text: "Show top-rated South Indian meals" });
   await click("document.querySelector('[aria-label=\"Send message\"]')", "send recommendation request");

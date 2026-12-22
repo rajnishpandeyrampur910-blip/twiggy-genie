@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useWorkspace, type Workspace as WorkspaceState } from "@/hooks/useWorkspace";
 import { useCatalogResource } from "@/hooks/useCatalogResource";
-import type { CatalogRestaurant, PublicUser } from "@/lib/ui-types";
+import type { PublicUser } from "@/lib/ui-types";
+import type { StudioRestaurant } from "@/lib/studio-catalog-types";
 import { Navbar } from "./Navbar";
 import { GenieHero } from "./GenieHero";
 import { GenieChat } from "./GenieChat";
@@ -11,7 +12,6 @@ import { CatalogExplorer } from "./CatalogExplorer";
 import { CartAndOrdersDrawer } from "./CartAndOrdersDrawer";
 import { AuthEntry, EntryLoading } from "./AuthEntry";
 import { ProfileModal } from "./ProfileModal";
-import { Icon } from "./Icon";
 import { GroupCartPanel } from "./GroupCartPanel";
 import { ProfileDrawer } from "./ProfileDrawer";
 import { CompleteProfileModal } from "./CompleteProfileModal";
@@ -20,8 +20,10 @@ export function Workspace({ demoEnabled }: { demoEnabled: boolean }) {
   const workspace = useWorkspace();
   const [authError, setAuthError] = useState("");
   const [catalogRevision, setCatalogRevision] = useState(0);
-  const catalog = useCatalogResource<{ restaurants: CatalogRestaurant[] }>(
-    workspace.ready && workspace.user ? "/api/catalog" : null, `${workspace.user?.id ?? ""}:${catalogRevision}`);
+  const catalogScope = JSON.stringify([workspace.user?.id, workspace.user?.city, workspace.user?.diet,
+    workspace.user?.allergens, workspace.user?.defaultBudget, workspace.user?.lat, workspace.user?.lng, catalogRevision]);
+  const catalog = useCatalogResource<{ restaurants: StudioRestaurant[] }>(
+    workspace.ready && workspace.user ? "/api/catalog/studio" : null, catalogScope);
   useEffect(() => {
     if (!workspace.ready) return;
     let cancelled = false;
@@ -56,37 +58,34 @@ export function Workspace({ demoEnabled }: { demoEnabled: boolean }) {
     <div className="entry-actions"><button className="button button-primary" onClick={workspace.retrySession}>Try again</button></div>
   </div></main>;
   if (!workspace.user) return <AuthEntry workspace={workspace} demoEnabled={demoEnabled} error={authError} />;
-  if (catalog.error) return <main className="auth-entry"><div className="auth-entry-card">
-    <h1>Couldn’t load the ordering studio</h1><p className="muted" role="alert">{catalog.error}</p>
-    <div className="entry-actions"><button className="button button-primary" onClick={() => setCatalogRevision((n) => n + 1)}>Try again</button>
-      <button className="button button-quiet" disabled={workspace.busy} onClick={() => void switchAccount()}>Sign out</button></div>
-  </div></main>;
-  if (!catalog.data) return <EntryLoading>Loading your ordering studio…</EntryLoading>;
   return <OrderingStudio key={workspace.user.id} workspace={workspace} user={workspace.user}
-    restaurants={catalog.data.restaurants} onSwitchAccount={() => void switchAccount()} />;
+    restaurants={catalog.data?.restaurants ?? []} catalogLoading={catalog.loading} catalogError={catalog.error}
+    retryCatalog={() => setCatalogRevision((n) => n + 1)} onSwitchAccount={() => void switchAccount()} />;
 }
 
-function OrderingStudio({ workspace, user, restaurants, onSwitchAccount }: {
-  workspace: WorkspaceState; user: PublicUser; restaurants: CatalogRestaurant[]; onSwitchAccount: () => void;
+function OrderingStudio({ workspace, user, restaurants, catalogLoading, catalogError, retryCatalog, onSwitchAccount }: {
+  workspace: WorkspaceState; user: PublicUser; restaurants: StudioRestaurant[]; catalogLoading: boolean;
+  catalogError?: string; retryCatalog: () => void; onSwitchAccount: () => void;
 }) {
   const [modal, setModal] = useState<"profile" | "mcp" | "addresses" | null>(null);
   const [catalogSearch, setCatalogSearch] = useState<{ query: string; scope?: string; revision: number } | null>(null);
   return <>
-    <Navbar user={user} busy={workspace.busy} onProfile={() => setModal("profile")} onMcp={() => setModal("mcp")}
-      onAddresses={() => setModal("addresses")} onSwitchAccount={onSwitchAccount} />
-    <main className="workspace">
-      <GenieHero />
+    <main className="workspace studio">
+      <GenieHero>
+        <Navbar user={user} busy={workspace.busy} onProfile={() => setModal("profile")} onMcp={() => setModal("mcp")}
+          onAddresses={() => setModal("addresses")} onSwitchAccount={onSwitchAccount} />
+      </GenieHero>
       <GroupCartPanel workspace={workspace} />
-      <div className="workspace-heading"><div><span className="eyebrow">WORKSPACE</span><h2>Ordering studio</h2></div>
-        <span className="workspace-status"><Icon name="shield" /> Guardrails active</span></div>
+      <GenieChat workspace={workspace}
+        onSearchQuery={(query, scope) => setCatalogSearch((previous) => ({ query, scope, revision: (previous?.revision ?? 0) + 1 }))} />
       <div className="workspace-grid">
-        <GenieChat workspace={workspace}
-          onSearchQuery={(query, scope) => setCatalogSearch((previous) => ({ query, scope, revision: (previous?.revision ?? 0) + 1 }))} />
-        <CatalogExplorer restaurants={restaurants} workspace={workspace}
-          catalogSearch={catalogSearch} />
+        {catalogLoading ? <section className="panel catalog-loading" role="status">Loading the catalog…</section> :
+          catalogError ? <section className="panel catalog-loading"><p role="alert">{catalogError}</p>
+            <button className="button button-quiet" onClick={retryCatalog}>Try again</button></section> :
+            <CatalogExplorer restaurants={restaurants} workspace={workspace} catalogSearch={catalogSearch} />}
         <CartAndOrdersDrawer restaurants={restaurants} workspace={workspace} />
       </div>
-      <footer className="workspace-footer"><span>Twiggy Genie</span><span>AI food ordering · MCP workspace</span></footer>
+      <footer className="workspace-footer"><span>Twiggy Genie</span><a href="/food/CREDITS.md">Food photo credits</a></footer>
     </main>
     {(modal === "profile" || modal === "addresses") && workspace.user &&
       <ProfileDrawer key={modal} workspace={workspace} initial={modal === "addresses" ? "addresses" : "home"}
