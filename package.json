@@ -1,0 +1,63 @@
+{
+  "name": "twiggy-genie",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.0",
+      "effect": "3.22.1"
+    }
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "node scripts/check-deployment.mjs && node scripts/generate-prisma.mjs && next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "db:generate": "node scripts/generate-prisma.mjs",
+    "postinstall": "node scripts/generate-prisma.mjs",
+    "db:check-schemas": "node scripts/check-schemas.mjs",
+    "db:sync-schemas": "node scripts/sync-schemas.mjs",
+    "eval": "node scripts/eval.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "test:competition": "node scripts/run-competition-checks.mjs",
+    "test:deployment": "node scripts/run-competition-checks.mjs --production-defaults",
+    "test:gemini": "node scripts/test-gemini.mjs",
+    "test:chat-fallback": "node scripts/test-chat-fallback.mjs",
+    "test:smoke": "node scripts/run-smoke.mjs",
+    "test:dictation": "node --import tsx --test scripts/test-dictation.mjs",
+    "test:context": "node --conditions=react-server --import tsx --test scripts/test-context.mjs",
+    "test:catalog": "node --import tsx --test scripts/test-catalog.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@prisma/adapter-libsql": "^6.19.3",
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.6.0",
+    "jose": "^6.3.1",
+    "next": "^16.0.0",
+    "prisma": "^6.19.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "tsx": "^4.20.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.9.0"
+  }
+}
