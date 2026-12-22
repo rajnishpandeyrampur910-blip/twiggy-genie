@@ -4,7 +4,7 @@ import { hash } from "bcryptjs";
 import { z } from "zod";
 import { commerceTransaction } from "./commerce";
 import { CommerceError } from "./errors";
-import { newMcpToken, publicUser, type UserContext } from "./auth";
+import { assertPersonalAccount, newMcpToken, publicUser, type UserContext } from "./auth";
 import { cityCoordinates } from "./geo";
 import { prisma } from "./prisma";
 
@@ -37,6 +37,7 @@ async function verifyRequest(path: string, fields: Record<string, string>) {
   return z.object({ status: z.string() }).parse(await response.json());
 }
 export async function sendPhoneCode(phone: string, linkUser: UserContext | null) {
+  if (linkUser) assertPersonalAccount(linkUser);
   const demo = demoEnabled();
   if (!demo) twilioConfig();
   const token = randomBytes(32).toString("hex");
@@ -60,6 +61,7 @@ export async function sendPhoneCode(phone: string, linkUser: UserContext | null)
 }
 
 export async function verifyPhoneCode(token: string, code: string, linkUser: UserContext | null) {
+  if (linkUser) assertPersonalAccount(linkUser);
   const challenge = await prisma.phoneChallenge.findUnique({ where: { tokenHash: digest(token) } });
   const invalid = () => new CommerceError(400, "INVALID_OTP", "Code is invalid or expired. Request a new code.");
   if (!challenge || challenge.userId !== (linkUser?.id ?? null) || (challenge.demo && !demoEnabled())) throw invalid();

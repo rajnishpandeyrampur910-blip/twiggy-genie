@@ -13,8 +13,9 @@ export function AccountPill({ user, busy, onAddresses, onPreferences, onSwitchAc
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
   const demo = isDemoAccount(user.email);
-  const displayName = demo ? "Demo User" : user.name;
-  const contact = user.email || (user.phone ? `+91 ${user.phone}` : "");
+  const profileName = user.name?.trim() || (demo ? "Demo User" : "Your account");
+  const displayName = demo ? "Demo User" : profileName;
+  const contact = user.email?.trim() || (user.phone ? `+91 ${user.phone}` : "");
   useEffect(() => {
     if (!open) return;
     const pointer = (event: PointerEvent) => {
@@ -41,7 +42,7 @@ export function AccountPill({ user, busy, onAddresses, onPreferences, onSwitchAc
     </button>
     {open && <div className="account-dropdown" id={id}>
       <div className="account-details">
-        <strong>{user.name}</strong><span>{contact}</span>
+        <strong>{profileName}</strong>{contact && <span>{contact}</span>}
         <small>{demo ? "Demo Account" : "Personal Account"}</small>
       </div>
       <nav className="account-links" aria-label="Account navigation">

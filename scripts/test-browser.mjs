@@ -18,7 +18,7 @@ for (const candidate of candidates) {
 assert(executable, "Set CHROME_PATH to a Chrome or Edge executable.");
 const profile = await mkdtemp(join(tmpdir(), "twiggy-ui-"));
 const browser = spawn(executable, ["--headless=new", "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
-  "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check",
+  "--user-data-dir=" + profile, "--incognito", "--no-first-run", "--no-default-browser-check",
   "--disable-background-networking", "--disable-extensions", "--disable-sync",
   "--disable-breakpad", "--disable-crash-reporter", "--disable-crashpad-for-testing",
   "--disable-gpu", "--no-proxy-server", "about:blank"],

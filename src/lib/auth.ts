@@ -4,8 +4,9 @@ import { SignJWT, jwtVerify } from "jose";
 import type { User } from "@prisma/client";
 import { prisma } from "./prisma";
 import { CommerceError } from "./errors";
-import { demoAccountEnabled } from "./deployment";
+import { demoAccountAllowed } from "./deployment";
 import { isDemoAccount } from "./demo-account";
+import { sessionSecret } from "./session-secret";
 
 export const SESSION_COOKIE = "twiggy_session";
 export type UserContext = Pick<User, "id" | "email" | "phone" | "profileComplete" | "name" | "address" | "city" | "lat" | "lng" | "diet" | "allergens" | "defaultBudget">;
@@ -15,10 +16,10 @@ const userSelect = {
 } as const;
 
 function signingKey(): Uint8Array {
-  const secret = process.env.JWT_SECRET;
+  const secret = sessionSecret();
   if (!secret || (process.env.NODE_ENV === "production" &&
     (secret === "twiggy-genie-secret-2026" || secret.length < 32))) {
-    throw new Error("A strong JWT_SECRET must be configured.");
+    throw new Error("A strong AUTH_SECRET or JWT_SECRET must be configured.");
   }
   return createHash("sha256").update(secret).digest();
 }
@@ -60,12 +61,18 @@ export async function resolveUserFromRequest(request: Request, options: { mcpOnl
       throw new CommerceError(401, "UNAUTHORIZED", "Invalid or expired session.");
     }
     const user = subject ? await prisma.user.findUnique({ where: { id: subject }, select: userSelect }) : null;
-    if (user && (demoAccountEnabled() || !isDemoAccount(user.email))) return user;
+    if (user && (!isDemoAccount(user.email) || demoAccountAllowed(user.email))) return user;
   } else {
     const user = await prisma.user.findUnique({ where: { mcpToken: token }, select: userSelect });
-    if (user && (demoAccountEnabled() || !isDemoAccount(user.email))) return user;
+    if (user && (!isDemoAccount(user.email) || demoAccountAllowed(user.email))) return user;
   }
   throw new CommerceError(401, "UNAUTHORIZED", "Invalid or expired credentials.");
+}
+
+export function assertPersonalAccount(user: Pick<UserContext, "email">) {
+  if (isDemoAccount(user.email)) {
+    throw new CommerceError(403, "DEMO_ACCOUNT", "Personal sign-in methods cannot be linked to the shared demo account.");
+  }
 }
 
 export async function resolveOptionalUser(request: Request): Promise<UserContext | null> {

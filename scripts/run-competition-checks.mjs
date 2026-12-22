@@ -12,7 +12,7 @@ const productionDefaults = process.argv.includes("--production-defaults");
 const database = resolve(directory, `competition-${randomUUID()}.db`);
 if (dirname(database) !== directory) throw new Error("Invalid temporary database path.");
 const env = { ...process.env, DATABASE_URL: `file:./${database.slice(directory.length + 1)}`,
-  JWT_SECRET: randomBytes(32).toString("hex"), GEMINI_API_KEY: "", WEATHER_ENABLED: "false",
+  AUTH_SECRET: randomBytes(32).toString("hex"), JWT_SECRET: "", GEMINI_API_KEY: "", WEATHER_ENABLED: "false",
   ENABLE_EVAL_API: productionDefaults ? "" : "true", ENABLE_DEMO_ACCOUNT: productionDefaults ? "" : "true",
   AUTH_DEMO_OTP: productionDefaults ? "false" : "true", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "", GOOGLE_REDIRECT_URI: "",
   NEXT_TELEMETRY_DISABLED: "1" };
@@ -70,6 +70,7 @@ try {
     await delay(250);
   }
   if (!ready) throw new Error("Production server did not start. Run the build first.");
+  await run(process.execPath, ["scripts/test-demo-login.mjs"]);
   if (productionDefaults) {
     await run(process.execPath, ["scripts/test-production-defaults.mjs"]);
   } else if (process.argv.includes("--browser-only")) {

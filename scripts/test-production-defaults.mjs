@@ -12,15 +12,20 @@ try {
   });
   const evaluation = await post("/api/eval/token", { diet: "veg", allergens: [], city: "Bengaluru", budget: 500 });
   assert.equal(evaluation.status, 404);
-  const login = await post("/api/auth/login", { email: "demo@twiggy.in", password: "Demo@1234" });
-  assert.equal(login.status, 401);
-  const demo = await db.user.findUnique({ where: { email: "demo@twiggy.in" } });
-  assert(demo, "The isolated seed should contain the demo account.");
+  const login = await post("/api/auth/login", { email: "demo@twiggygenie.app", password: "Demo@1234" });
+  assert.equal(login.status, 200);
+  const demo = await db.user.findUniqueOrThrow({ where: { email: "demo@twiggygenie.app" } });
   const session = await fetch(base + "/api/auth/me", { headers: { Authorization: "Bearer " + demo.mcpToken } });
-  assert.equal(session.status, 401);
-  const page = await (await fetch(base)).text();
-  assert(!page.includes("Demo login"), "The production header should hide demo login.");
-  console.log("Production defaults block evaluation and demo access.");
+  assert.equal(session.status, 200);
+  const legacy = await db.user.upsert({ where: { email: "demo@twiggy.in" }, update: {}, create: {
+    email: "demo@twiggy.in", passwordHash: demo.passwordHash, name: "Legacy Demo", address: "Bengaluru",
+    city: "Bengaluru", lat: 12.9716, lng: 77.5946, diet: "veg",
+  } });
+  const legacyLogin = await post("/api/auth/login", { email: legacy.email, password: "Demo@1234" });
+  assert.equal(legacyLogin.status, 401);
+  const legacySession = await fetch(base + "/api/auth/me", { headers: { Authorization: "Bearer " + legacy.mcpToken } });
+  assert.equal(legacySession.status, 401);
+  console.log("Production defaults allow the public demo and block evaluation and legacy demo access.");
 } finally {
   await db.$disconnect();
 }

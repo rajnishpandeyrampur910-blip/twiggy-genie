@@ -202,7 +202,9 @@ export async function runLocalAgent(
         const dishWords = new Set(words(dish.name));
         const matches = terms.filter((term) => dishWords.has(term) || restaurantWords.has(term)).length;
         const restaurantMatches = terms.filter((term) => restaurantWords.has(term)).length;
-        const score = matches * 30 + restaurantMatches * 3 + dish.rating + r.rating / 2 - r.distanceKm / 10 +
+        // Prefer a dish-name match over a match assembled from the restaurant name.
+        const dishNameMatch = terms.length > 0 && terms.every((term) => dishWords.has(term));
+        const score = (dishNameMatch ? 100 : 0) + matches * 30 + restaurantMatches * 3 + dish.rating + r.rating / 2 - r.distanceKm / 10 +
           contextualScore(dish.name, context) -
           (/\b(quick|fast)\b/i.test(text) ? dish.prepMinutes / 3 : 0) +
           (/\bspicy\b/i.test(text) ? dish.spiceLevel * 2 : 0);

@@ -1,8 +1,12 @@
-export const DEMO_EMAIL = "demo@twiggy.in";
+export const DEMO_EMAIL = "demo@twiggygenie.app";
 export const DEMO_PASSWORD = "Demo@1234";
 
+export function isLegacyDemoAccount(email: string) {
+  return email.trim().toLowerCase() === "demo@twiggy.in";
+}
+
 export function isDemoAccount(email: string) {
-  return email.trim().toLowerCase() === DEMO_EMAIL;
+  return email.trim().toLowerCase() === DEMO_EMAIL || isLegacyDemoAccount(email);
 }
 
 export function accountInitials(name: string, email: string) {

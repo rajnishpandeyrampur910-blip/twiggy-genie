@@ -87,10 +87,11 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .demo-badge { display: inline-block; border-radius: 999px; padding: 2px 5px; background: #e0ebd8; color: #486341; font-size: 9px; }
 .account-dropdown {
   position: absolute; top: calc(100% + 8px); right: 0; width: min(290px, calc(100vw - 30px)); padding: 8px;
-  background: var(--paper); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 12px 30px #1D6F6326;
+  z-index: 50; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 15px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
 }
 .account-details { display: grid; gap: 3px; padding: 9px 10px 12px; overflow-wrap: anywhere; }
-.account-details strong { font-size: 15px; }
+.account-details strong { color: #1e293b; font-size: 15px; font-weight: 600; }
 .account-details span, .account-details small { color: var(--muted); font-size: 12px; }
 .account-links { display: grid; gap: 2px; padding: 6px 0; border-block: 1px solid var(--line); }
 .account-links a, .account-links button, .account-signout {
@@ -852,4 +853,19 @@ body { background: #eef2f6; }
   .studio .catalog-toolbar .search-field { flex-basis: 100%; }
   .studio .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .studio .restaurant-grid, .studio .catalog-dish-list { grid-template-columns: 1fr; }
+}
+
+/* Keep the cart in view while the catalog scrolls on two-column screens. */
+@media (min-width: 901px) {
+  .studio .workspace-grid { align-items: start; overflow: visible; }
+  .studio .drawer-panel {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .studio .drawer-panel .drawer-scroll { flex: none; }
 }

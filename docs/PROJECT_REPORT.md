@@ -44,4 +44,4 @@ The Prisma CLI currently pins two dependencies with security advisories. The pac
 - Genie Cash is an internal ledger. A payment provider and reconciliation are needed for real charges and refunds.
 - Allergen badges reflect listed ingredients. They cannot establish kitchen cross-contact safety.
 - Order history persists in the configured database. Add retention, backup and restore procedures before handling customer data at scale.
-- The public evaluation route and shared demo account are disabled by default in production. Add deployment-level rate limits for sign-in, chat and other write endpoints before a public launch.
+- The public evaluation route is disabled by default in production. The shared demo account is available for evaluation and can be disabled with `ENABLE_DEMO_ACCOUNT=false`. Add deployment-level rate limits for sign-in, chat and other write endpoints before a public launch.

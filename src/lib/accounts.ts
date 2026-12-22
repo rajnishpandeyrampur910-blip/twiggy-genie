@@ -8,8 +8,9 @@ import { CommerceError } from "./errors";
 import { newMcpToken, publicUser } from "./auth";
 import { canonicalCity, cityCoordinates } from "./geo";
 import { allergenSchema, dietSchema } from "./commerce-schemas";
-import { demoAccountEnabled } from "./deployment";
-import { isDemoAccount } from "./demo-account";
+import { demoAccountAllowed, demoAccountEnabled } from "./deployment";
+import { DEMO_EMAIL, DEMO_PASSWORD, isDemoAccount } from "./demo-account";
+import { ensureDemoProfile } from "./demo-profile";
 
 const coordinateFields = {
   lat: z.number().min(-90).max(90).optional(),
@@ -48,6 +49,9 @@ function coordinates(city: string, lat?: number, lng?: number) {
 }
 
 export async function signup(input: z.infer<typeof signupInput>) {
+  if (isDemoAccount(input.email)) {
+    throw new CommerceError(409, "EMAIL_EXISTS", "This email is reserved for the demo account.");
+  }
   const city = canonicalCity(input.city ?? "Bengaluru");
   const coords = coordinates(city, input.lat, input.lng);
   try {
@@ -69,17 +73,26 @@ export async function signup(input: z.infer<typeof signupInput>) {
 }
 
 export async function login(input: z.infer<typeof loginInput>) {
+  if (input.email === DEMO_EMAIL && input.password === DEMO_PASSWORD && demoAccountEnabled()) {
+    await ensureDemoProfile(prisma);
+  }
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   // A dummy hash keeps the password verification path similar for unknown accounts.
   const passwordHash = user?.passwordHash ?? "$2b$12$CqriK/8e/eBXc2EOTxfz3ub2pLTwTEWcJGqU3/ys3EEWriwA6WVTO";
   const valid = await compare(input.password, passwordHash);
-  if (!user || !valid || (isDemoAccount(user.email) && !demoAccountEnabled())) {
+  if (!user || !valid || (isDemoAccount(user.email) && !demoAccountAllowed(user.email))) {
     throw new CommerceError(401, "INVALID_CREDENTIALS", "Invalid email or password.");
   }
   return { user: publicUser(user), mcpToken: user.mcpToken, userId: user.id };
 }
 
 export async function updateProfile(userId: string, input: z.infer<typeof profileInput>) {
+  if (input.email) {
+    const current = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+    if (current && current.email !== input.email && (isDemoAccount(current.email) || isDemoAccount(input.email))) {
+      throw new CommerceError(400, "RESERVED_EMAIL", "The demo account email cannot be changed or used for another account.");
+    }
+  }
   const { city: rawCity, lat, lng, allergens, ...rest } = input;
   const city = rawCity ? canonicalCity(rawCity) : undefined;
   const coords = city ? coordinates(city, lat, lng) : lat !== undefined && lng !== undefined ? { lat, lng } : {};

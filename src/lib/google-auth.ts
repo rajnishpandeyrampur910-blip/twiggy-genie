@@ -5,9 +5,11 @@ import { createRemoteJWKSet, jwtVerify, SignJWT } from "jose";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { CommerceError } from "./errors";
-import { newMcpToken, resolveUserFromRequest, SESSION_COOKIE, signSession } from "./auth";
+import { assertPersonalAccount, newMcpToken, resolveUserFromRequest, SESSION_COOKIE, signSession } from "./auth";
 import { cityCoordinates } from "./geo";
 import { prisma } from "./prisma";
+import { isDemoAccount } from "./demo-account";
+import { sessionSecret } from "./session-secret";
 
 const cookie = "twiggy_google_flow";
 const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -15,22 +17,25 @@ const random = () => randomBytes(32).toString("base64url");
 function config() {
   const id = process.env.GOOGLE_CLIENT_ID, secret = process.env.GOOGLE_CLIENT_SECRET;
   const redirect = process.env.GOOGLE_REDIRECT_URI;
-  if (!id || !secret || !redirect || !process.env.JWT_SECRET) {
+  const sessionKey = sessionSecret();
+  if (!id || !secret || !redirect || !sessionKey) {
     throw new CommerceError(503, "GOOGLE_UNCONFIGURED", "Google sign-in is not configured.");
   }
   const url = new URL(redirect);
   if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) {
     throw new CommerceError(503, "GOOGLE_UNCONFIGURED", "Google redirect must use HTTPS.");
   }
-  const key = createHash("sha256").update("google-flow:" + process.env.JWT_SECRET).digest();
-  if (process.env.NODE_ENV === "production" && process.env.JWT_SECRET.length < 32) {
+  const key = createHash("sha256").update("google-flow:" + sessionKey).digest();
+  if (process.env.NODE_ENV === "production" && sessionKey.length < 32) {
     throw new CommerceError(503, "GOOGLE_UNCONFIGURED", "A strong session secret is required.");
   }
   return { id, secret, redirect, key, origin: url.origin };
 }
 export async function googleStart(request: Request, link: boolean) {
   const cfg = config();
-  const userId = link ? (await resolveUserFromRequest(request)).id : null;
+  const user = link ? await resolveUserFromRequest(request) : null;
+  if (user) assertPersonalAccount(user);
+  const userId = user?.id ?? null;
   const state = random(), nonce = random(), verifier = random();
   const flow = await new SignJWT({ state, nonce, verifier, userId }).setProtectedHeader({ alg: "HS256" })
     .setIssuer("twiggy-google").setExpirationTime("10m").sign(cfg.key);
@@ -72,9 +77,11 @@ export async function googleCallback(request: Request) {
     const claims = identity.parse(verified.payload);
     if (claims.nonce !== flow.nonce) return failure("google_failed");
     const email = claims.email.toLowerCase();
+    if (isDemoAccount(email)) return failure("account_exists");
     let user;
     if (flow.userId) {
       const current = await resolveUserFromRequest(request);
+      assertPersonalAccount(current);
       if (current.id !== flow.userId) return failure("google_failed");
       const owner = await prisma.user.findUnique({ where: { googleSub: claims.sub } });
       if (owner && owner.id !== current.id) return failure("google_in_use");

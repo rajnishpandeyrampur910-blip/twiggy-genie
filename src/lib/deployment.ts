@@ -1,10 +1,14 @@
 import "server-only";
+import { isLegacyDemoAccount } from "./demo-account";
 
-// Local development keeps the demo and evaluation tools available by default.
-// Production deployments must opt in explicitly.
+// The public demo is available unless explicitly disabled. The old demo
+// address remains opt-in so existing databases do not expose it by default.
 export function demoAccountEnabled() {
-  const flag = process.env.ENABLE_DEMO_ACCOUNT;
-  return flag === "true" || (flag !== "false" && process.env.NODE_ENV !== "production");
+  return process.env.ENABLE_DEMO_ACCOUNT !== "false";
+}
+
+export function demoAccountAllowed(email: string) {
+  return demoAccountEnabled() && (!isLegacyDemoAccount(email) || process.env.ENABLE_DEMO_ACCOUNT === "true");
 }
 
 export function evaluationEnabled() {

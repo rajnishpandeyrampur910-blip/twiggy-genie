@@ -90,6 +90,7 @@ export function AuthForm({ workspace, demoEnabled }: {
       <a className="button button-quiet full google-button" href="/api/auth/google"><GoogleMark /> Continue with Google</a>
       {demoEnabled && <button className="button button-quiet full demo-button" type="button" disabled={workspace.busy}
         onClick={() => void signInAsDemo()}><Icon name="sparkle" /> Use Demo Account</button>}
+      {demoEnabled && <small className="muted">Shared preview account. Please avoid entering personal details.</small>}
     </div>
   </>;
 }

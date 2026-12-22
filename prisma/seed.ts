@@ -1,11 +1,10 @@
-import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Prisma } from "@prisma/client";
-import { hash } from "bcryptjs";
 import { config } from "dotenv";
 import { z } from "zod";
 import { createDatabaseClient } from "../src/lib/database";
+import { ensureDemoProfile } from "../src/lib/demo-profile";
 
 config({ path: ".env.local" });
 config({ path: ".env" });
@@ -108,27 +107,9 @@ async function main() {
       `);
     }
 
-    const seedDemo = process.env.ENABLE_DEMO_ACCOUNT === "true" ||
-      (process.env.ENABLE_DEMO_ACCOUNT !== "false" && /^file:/i.test(process.env.DATABASE_URL ?? ""));
+    const seedDemo = process.env.ENABLE_DEMO_ACCOUNT !== "false";
     if (seedDemo) {
-      // Keep the existing demo account's credentials and token on repeated runs.
-      await db.user.upsert({
-        where: { email: "demo@twiggy.in" },
-        update: {},
-        create: {
-          email: "demo@twiggy.in",
-          passwordHash: await hash("Demo@1234", 12),
-          name: "Demo User",
-          address: "Bengaluru",
-          city: "Bengaluru",
-          lat: 12.9716,
-          lng: 77.5946,
-          diet: "veg",
-          allergens: JSON.stringify(["peanuts"]),
-          defaultBudget: 500,
-          mcpToken: randomBytes(32).toString("hex"),
-        },
-      });
+      await ensureDemoProfile(db);
     }
 
     const restaurantCount = await db.restaurant.count({ where: { id: { in: [...restaurantIds] } } });
