@@ -1,0 +1,373 @@
+{
+  "generatedAt": "2026-12-21T15:22:42.558Z",
+  "summary": {
+    "cases": 32,
+    "successes": 32,
+    "successRate": 100,
+    "constraintViolations": 0,
+    "averageToolCalls": 2.75,
+    "averageLatencyMs": 1166,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "estimatedTokenCostUsd": 0,
+    "ratesUsdPerMillion": {
+      "input": 0.3,
+      "output": 2.5
+    },
+    "mode": "local requested"
+  },
+  "results": [
+    {
+      "id": "B01",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1193,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B02",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1144,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B03",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1143,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B04",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1130,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B05",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1132,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B06",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1234,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B07",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1154,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B08",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1151,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B09",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1050,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B10",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1432,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B11",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1111,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B12",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1787,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B13",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1196,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B14",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1299,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B15",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 629,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B16",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1554,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B17",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1135,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B18",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 710,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B19",
+      "success": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 2229,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B20",
+      "success": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 1471,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B21",
+      "success": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 712,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B22",
+      "success": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 565,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B23",
+      "success": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1057,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B24",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1431,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B25",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1219,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B26",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 962,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B27",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1229,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B28",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1030,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B29",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1185,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B30",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1201,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B31",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 1080,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    },
+    {
+      "id": "B32",
+      "success": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 771,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "model": false,
+      "error": ""
+    }
+  ]
+}

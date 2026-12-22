@@ -1,0 +1,45 @@
+# Dependencies and generated output
+node_modules/
+.next/
+.dist/
+dist/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Environment files and credentials
+.env*
+!/.env.example
+*.pem
+*.key
+*.p12
+.cursor/
+
+# Local databases and logs
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+logs/
+tmp/
+temp/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python environments and bytecode
+__pycache__/
+*.py[cod]
+.venv/
+venv/
