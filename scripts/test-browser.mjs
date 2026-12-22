@@ -123,6 +123,12 @@ try {
   // Some Windows headless browsers keep Page.navigate pending until the page
   // commits. Navigate from the page and wait for the hydrated controls.
   void evaluate(`location.href = ${JSON.stringify(base)}`).catch(() => {});
+  await until("document.querySelector('.auth-entry input[type=email]')", "sign-in entry");
+  assert.equal(await evaluate("document.querySelector('.workspace, .topbar, .chat-panel, #catalog')"), null,
+    "The studio must not mount before sign-in.");
+  assert.equal(await evaluate("document.querySelector('.auth-entry [aria-label=\"Close dialog\"]')"), null,
+    "The entry screen must not be dismissible.");
+  await click(findButton("Use Demo Account", ".auth-entry button"), "demo sign-in");
   await until("document.querySelector('.starter-list button')", "studio");
   for (const [width, height] of [[1366, 768], [1440, 900]]) {
     await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
@@ -137,7 +143,7 @@ try {
       return { height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth,
         viewportHeight: innerHeight, viewportWidth: innerWidth,
         starters: [...document.querySelectorAll('.starter-list button')].every(e => visible(e, document.querySelector('.chat-scroll'))),
-        controls: ['.composer-field', '.catalog-tabs', '.catalog-content .search-field', '.catalog-content .catalog-filter',
+        controls: ['.composer-field', '.catalog-tabs', '.catalog-pinned .search-field', '.catalog-content .catalog-filter',
           '.drawer-panel', '.genie-hero'].every(s => visible(document.querySelector(s), viewport)) };
     })()`);
     assert(layout.height <= height + 1 && layout.width <= width + 1, "Page overflow: " + JSON.stringify(layout));
@@ -153,10 +159,10 @@ try {
   await evaluate(`(() => { const e = document.querySelector('[aria-label="Message Genie"]');
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(e, '');
     e.dispatchEvent(new Event('input', {bubbles: true})); })()`);
-  await click(findButton("Demo login"), "demo login");
   await until("document.querySelector('.account-pill')", "account pill");
   await click("document.querySelector('.account-pill')", "account menu");
   await until("document.querySelector('.account-dropdown')", "account dropdown");
+  await click("document.querySelector('.account-pill')", "close account menu");
   await click(findButton("Menu", "#catalog button"), "menu tab");
   await click(findButton("Choose restaurant", "#catalog button"), "dish comparison");
   await click(findButton("Add to cart", "#catalog button"), "add catalog dish");
@@ -167,7 +173,7 @@ try {
   await click(findButton("Clear cart"), "clear cart");
   await until("document.querySelector('.empty-cart')", "empty cart");
   await click(findButton("Plan a ₹700 party combo"), "group starter");
-  await click(findButton("Add Full Combo to Cart"), "group plan");
+  await click(findButton("Add all to cart"), "group plan");
   await until("document.querySelector('.cart-item')", "combo in cart");
   await click(findButton("Preview order"), "preview order");
   await click(findButton("Cancel", ".drawer-panel .preview-actions button"), "dismiss drawer preview");
@@ -198,16 +204,15 @@ try {
   assert(widths.page <= widths.viewport + 1, "Horizontal overflow on mobile: " + JSON.stringify(widths));
   await click("document.querySelector('.account-pill')", "mobile account menu");
   await click(findButton("Switch Account / Sign out"), "sign out");
-  await until("document.querySelector('dialog[open]')", "sign in dialog");
-  await until("document.querySelector('dialog[open] input[type=\"email\"]')", "email sign-in");
-  assert.equal(await evaluate("document.querySelector('dialog[open] input[type=\"tel\"]') === null"), true);
-  await click(findButton("Create Account", "dialog[open] button"), "create account tab");
-  await fill('dialog[open] input[autocomplete="name"]', "Browser Guest");
-  await fill('dialog[open] input[type="email"]', "browser-guest@example.com");
-  await fill('dialog[open] input[autocomplete="new-password"]', "BrowserPassword123");
-  await fill('dialog[open] input[autocomplete="street-address"]', "12 Test Street");
-  await click(findButton("Create Account", "dialog[open] form button"), "submit account");
-  await until("!document.querySelector('dialog[open]')", "account created");
+  await until("document.querySelector('.auth-entry input[type=email]')", "sign-in entry after sign-out");
+  assert.equal(await evaluate("document.querySelector('.workspace, .topbar, .chat-panel, #catalog')"), null);
+  await click(findButton("Create Account", ".auth-entry button"), "create account tab");
+  await fill('.auth-entry input[autocomplete="name"]', "Browser Guest");
+  await fill('.auth-entry input[type="email"]', "browser-guest@example.com");
+  await fill('.auth-entry input[autocomplete="new-password"]', "BrowserPassword123");
+  await fill('.auth-entry input[autocomplete="street-address"]', "12 Test Street");
+  await click(findButton("Create Account", ".auth-entry form button"), "submit account");
+  await until("document.querySelector('.starter-list button')", "studio after account creation");
   await click("document.querySelector('[aria-label=\"Your profile\"]')", "new user profile");
   await click(findButton("Cancellation & Refund Policy", "dialog[open] button"), "profile refund policy");
   await until("document.querySelector('dialog[open] .refund-policy')", "profile policy visible");

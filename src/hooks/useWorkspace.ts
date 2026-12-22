@@ -12,16 +12,24 @@ export function useWorkspace() {
   const [orders, setOrders] = useState<OrderView[]>([]);
   const [notice, setNotice] = useState("");
   const [ready, setReady] = useState(false);
+  const [sessionError, setSessionError] = useState("");
+  const [sessionAttempt, setSessionAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const notify = useCallback((message: string) => setNotice(message), []);
 
   useEffect(() => {
     let active = true;
     api<{ user: PublicUser | null }>("/api/auth/session").then((r) => { if (active) setUser(r.user); })
-      .catch((e: unknown) => { if (!(e instanceof ApiError && e.status === 401) && active) notify("Could not load your session."); })
+      .catch((e: unknown) => {
+        if (active && !(e instanceof ApiError && e.status === 401)) setSessionError("Could not check your session.");
+      })
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
-  }, [notify]);
+  }, [sessionAttempt]);
+
+  function retrySession() {
+    setSessionError(""); setReady(false); setSessionAttempt((n) => n + 1);
+  }
 
   const refreshCart = useCallback(async () => {
     if (!user) return;
@@ -35,7 +43,12 @@ export function useWorkspace() {
     api<Cart>("/api/cart").then((next) => { if (active) setCart(next); })
       .catch((e: unknown) => { if (active) notify(e instanceof Error ? e.message : "Could not load cart."); });
     const loadOrders = () => {
-      void api<{ orders: OrderView[] }>("/api/orders").then((r) => { if (active) setOrders(r.orders); }).catch(() => {});
+      void api<{ orders: OrderView[] }>("/api/orders").then((r) => { if (active) setOrders(r.orders); })
+        .catch((e: unknown) => {
+          if (active && e instanceof ApiError && e.status === 401) {
+            setUser(null); setCart(emptyCart); setOrders([]);
+          }
+        });
     };
     loadOrders();
     const timer = window.setInterval(loadOrders, 4000);
@@ -97,6 +110,12 @@ export function useWorkspace() {
       setCart(next); notify("Added to your cart."); return next;
     });
   }
+  async function addCombo(items: { dishId: string; quantity: number }[], maxTotal?: number) {
+    return action(async () => {
+      const next = await api<Cart>("/api/cart/combo", "POST", { items, maxTotal });
+      setCart(next); notify("Added to your cart."); return next;
+    });
+  }
   async function setQuantity(dishId: string, quantity: number) {
     await action(async () => setCart(await api<Cart>("/api/cart", "PATCH", { dishId, quantity })));
   }
@@ -118,8 +137,8 @@ export function useWorkspace() {
       return order;
     });
   }
-  return { user, cart, orders, notice, ready, busy, notify, authenticate, acceptSession, logout, updateProfile,
-    addDish, setQuantity, clearCart, place, cancel, refreshCart, recordOrder };
+  return { user, cart, orders, notice, ready, sessionError, retrySession, busy, notify, authenticate, acceptSession, logout, updateProfile,
+    addDish, addCombo, setQuantity, clearCart, place, cancel, refreshCart, recordOrder };
 }
 
 export type Workspace = ReturnType<typeof useWorkspace>;

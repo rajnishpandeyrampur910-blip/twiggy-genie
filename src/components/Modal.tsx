@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 export function Modal({ title, subtitle, onClose, children, variant = "dialog" }: {
-  title: string; subtitle?: string; onClose: () => void; children: ReactNode; variant?: "dialog" | "drawer" | "auth";
+  title: string; subtitle?: string; onClose: () => void; children: ReactNode; variant?: "dialog" | "drawer";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();

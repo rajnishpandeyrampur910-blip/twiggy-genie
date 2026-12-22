@@ -8,6 +8,7 @@ import type { Workspace } from "@/hooks/useWorkspace";
 import { Icon } from "./Icon";
 import { OrderPreviewCard } from "./OrderPreviewCard";
 import { RecommendationCard } from "./RecommendationCard";
+import { RecommendationComboFooter } from "./RecommendationComboFooter";
 import { ToolTrace } from "./ToolTrace";
 import { MealPlanCard } from "./MealPlanCard";
 import { ChatOrderStatus } from "./ChatOrderStatus";
@@ -20,8 +21,8 @@ const starters = [
   "Show top-rated South Indian meals",
 ];
 
-export function GenieChat({ workspace, onAuth, onSearchQuery }: {
-  workspace: Workspace; onAuth: () => void; onSearchQuery?: (query: string, scope?: string) => void;
+export function GenieChat({ workspace, onSearchQuery }: {
+  workspace: Workspace; onSearchQuery?: (query: string, scope?: string) => void;
 }) {
   const { messages, streaming, error, send, attachOrder } = useChat((order) => {
     if (order) workspace.recordOrder(order);
@@ -56,7 +57,6 @@ export function GenieChat({ workspace, onAuth, onSearchQuery }: {
   }
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!workspace.user) { onAuth(); return; }
     if (!visibleDraft.trim() || streaming) return;
     sendPrompt(visibleDraft);
   }
@@ -76,16 +76,18 @@ export function GenieChat({ workspace, onAuth, onSearchQuery }: {
             <p>Tell me what you’re craving. I’ll find a meal that fits your preferences and budget.</p></div>
         </div>
         <div className="starter-label">TRY ASKING</div>
-        <div className="starter-list">{starters.map((s) => <button key={s} onClick={() => {
-          if (!workspace.user) onAuth(); else sendPrompt(s);
-        }}><span>{s}</span><Icon name="chevron" /></button>)}</div>
+        <div className="starter-list">{starters.map((s) => <button key={s} onClick={() => sendPrompt(s)}>
+          <span>{s}</span><Icon name="chevron" /></button>)}</div>
       </div>}
       {messages.map((m) => <div className={`message message-${m.role}`} key={m.id} lang={m.language}>
         <div className="message-label">{m.role === "user" ? "You" : "Genie"}</div>
         {!!m.traces?.length && <ToolTrace traces={m.traces} />}
         {m.text && <div className="message-text">{m.text}</div>}
-        {m.recommendations?.map((r) => <RecommendationCard key={r.dishId} recommendation={r}
-          busy={workspace.busy} onAdd={workspace.addDish} workspace={workspace} onAuth={onAuth} />)}
+        {[...new Map((m.recommendations ?? []).map((r) => [r.dishId, r])).values()].map((r) => <RecommendationCard key={r.dishId} recommendation={r}
+          busy={workspace.busy} onAdd={workspace.addDish} workspace={workspace} />)}
+        {m.recommendations && m.recommendations.length > 1 && <RecommendationComboFooter
+          key={m.recommendations.map((r) => r.dishId).join(",")} recommendations={m.recommendations}
+          workspace={workspace} streaming={streaming && m.id === messages.at(-1)?.id} />}
         {m.previews?.map((p) => <OrderPreviewCard key={p.confirmationId} preview={p} onPlace={async (id, high) => {
           const order = await workspace.place(id, high);
           if (order) attachOrder(m.id, order);

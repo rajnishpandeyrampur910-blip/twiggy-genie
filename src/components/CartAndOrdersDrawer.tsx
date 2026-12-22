@@ -8,12 +8,10 @@ import { Icon } from "./Icon";
 import { OrderPreviewCard } from "./OrderPreviewCard";
 import { CartEnhancements } from "./CartEnhancements";
 import { OrderSupportActions } from "./OrderSupportActions";
+import { OrderProgress } from "./OrderProgress";
 
-const stages = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"] as const;
-const labels = ["Placed", "Accepted", "Preparing", "On the way", "Delivered"];
-
-export function CartAndOrdersDrawer({ workspace, restaurants, onAuth }: {
-  workspace: Workspace; restaurants: CatalogRestaurant[]; onAuth: () => void;
+export function CartAndOrdersDrawer({ workspace, restaurants }: {
+  workspace: Workspace; restaurants: CatalogRestaurant[];
 }) {
   const [previewState, setPreview] = useState<{ preview: Preview; cart: Workspace["cart"] } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,8 +36,8 @@ export function CartAndOrdersDrawer({ workspace, restaurants, onAuth }: {
         <span className="empty-illustration"><Icon name="bag" /></span>
         <strong>Your cart is empty</strong>
         <p>Add a dish from the catalog or ask Genie for suggestions.</p>
-        <button className="text-action" onClick={() => user ? document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }) : onAuth()}>
-          {user ? "Explore catalog" : "Sign in to start"} <Icon name="chevron" /></button>
+        <button className="text-action" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}>
+          Explore catalog <Icon name="chevron" /></button>
       </div> : <>
         <div className="cart-restaurant"><Icon name="bowl" />{restaurant?.name ?? cart.restaurantId}</div>
         <div className="cart-items">{cart.items.map((item) => <div className="cart-item" key={item.dishId}>
@@ -64,12 +62,10 @@ export function CartAndOrdersDrawer({ workspace, restaurants, onAuth }: {
       <div className="section-title"><h3>Live order tracker</h3><Icon name="clock" /></div>
       {!orders.length ? <div className="empty-orders"><Icon name="receipt" /><div><strong>No orders yet</strong>
         <p>Order updates will appear here in real time.</p></div></div> : orders.map((order) => {
-        const index = stages.findIndex((s) => s === order.status);
         return <div className="order-track" key={order.orderId}>
           <div className="track-heading"><strong>₹{order.totalAmount}</strong><span>{order.status.replaceAll("_", " ")}</span></div>
           <small>#{order.orderId.slice(-8)}</small>
-          {order.status !== "CANCELLED" && <ol className="timeline">{stages.map((stage, i) =>
-            <li key={stage} className={i <= index ? "complete" : ""}><span />{labels[i]}</li>)}</ol>}
+          <OrderProgress order={order} />
           <OrderSupportActions order={order} workspace={workspace} />
         </div>;
       })}

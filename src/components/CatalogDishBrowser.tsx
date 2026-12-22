@@ -6,23 +6,24 @@ import type { Workspace } from "@/hooks/useWorkspace";
 import type { CatalogDishGroup, CatalogDishOffer, CatalogDishPage, CatalogOfferList, OfferSort } from "@/lib/catalog-browse";
 import { Icon } from "./Icon";
 import { WishlistButton } from "./WishlistButton";
+import { DishDietBadge, DishRating } from "./DishBadges";
 
 function tags(dish: CatalogDishOffer) {
-  return [dish.vegType === "veg" ? "Veg" : dish.vegType === "egg" ? "Egg" : "Non-veg",
-    ...(dish.jainFriendly ? ["Jain-friendly"] : []),
+  return [...(dish.jainFriendly ? ["Jain-friendly"] : []),
     dish.spiceLevel >= 3 ? "Spicy" : dish.spiceLevel === 2 ? "Medium spice" : "Mild"];
 }
 
-function DishGroupCard({ group, onChoose, workspace, onAuth }: {
-  group: CatalogDishGroup; onChoose: () => void; workspace: Workspace; onAuth: () => void;
+function DishGroupCard({ group, onChoose, workspace }: {
+  group: CatalogDishGroup; onChoose: () => void; workspace: Workspace;
 }) {
   const dish = group.representative;
-  return <article className="catalog-dish-card">
+  return <article className="catalog-dish-card dish-card">
     <button className="catalog-dish-title" onClick={onChoose}>{group.name}</button>
     <div className="catalog-dish-price">From ₹{dish.price}</div>
+    <div className="dish-badge-row"><DishDietBadge type={dish.vegType} /><DishRating rating={dish.rating} /></div>
     <div className="catalog-tags">{tags(dish).map((tag) => <span key={tag}>{tag}</span>)}<span>{dish.restaurant.cuisine}</span></div>
     <p className="catalog-dish-meta">{dish.name !== group.name && <>{dish.name} · </>}
-      {dish.restaurant.name} · ★ {dish.restaurant.rating.toFixed(1)} · {dish.prepMinutes} min prep
+      {dish.restaurant.name} · {dish.restaurant.rating.toFixed(1)} ★ restaurant · {dish.prepMinutes} min prep
       {!dish.restaurant.isOpen && " · Closed"}</p>
     <div className="catalog-offer-actions">
       <button className="catalog-choose" onClick={onChoose}>
@@ -30,14 +31,14 @@ function DishGroupCard({ group, onChoose, workspace, onAuth }: {
       </button>
       <button className="catalog-add" disabled={workspace.busy || !dish.restaurant.isOpen}
         aria-label={`Add ${dish.name} from ${dish.restaurant.name}`}
-        onClick={() => { if (!workspace.user) onAuth(); else void workspace.addDish(dish.id); }}>+ Add</button>
+        onClick={() => void workspace.addDish(dish.id)}>+ Add</button>
     </div>
   </article>;
 }
 
-function DishComparison({ name, offers, loading, error, sort, onSort, onBack, workspace, onAuth, onOpenRestaurant }: {
+function DishComparison({ name, offers, loading, error, sort, onSort, onBack, workspace, onOpenRestaurant }: {
   name: string; offers?: CatalogDishOffer[]; loading: boolean; error?: string; sort: OfferSort;
-  onSort: (sort: OfferSort) => void; onBack: () => void; workspace: Workspace; onAuth: () => void;
+  onSort: (sort: OfferSort) => void; onBack: () => void; workspace: Workspace;
   onOpenRestaurant: (id: string) => void;
 }) {
   return <>
@@ -51,15 +52,16 @@ function DishComparison({ name, offers, loading, error, sort, onSort, onBack, wo
     {loading && <p className="empty-text" role="status">Loading restaurants…</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
     {offers && !offers.length && <p className="empty-text">No matching restaurants in this city.</p>}
-    <div className="catalog-dish-list">{offers?.map((offer) => <article className="catalog-dish-card" key={offer.id}>
+    <div className="catalog-dish-list">{offers?.map((offer) => <article className="catalog-dish-card dish-card" key={offer.id}>
       <strong>{offer.restaurant.name}</strong>
-      <p className="catalog-dish-meta">★ {offer.restaurant.rating.toFixed(1)} · {offer.restaurant.city} · {offer.deliveryEtaMinutes} min</p>
+      <div className="dish-badge-row"><DishDietBadge type={offer.vegType} /><DishRating rating={offer.restaurant.rating} label="Restaurant rating" /></div>
+      <p className="catalog-dish-meta">{offer.restaurant.city} · {offer.deliveryEtaMinutes} min</p>
       <p className="catalog-dish-meta">{offer.name} · ₹{offer.price}{!offer.restaurant.isOpen && " · Closed"}</p>
       <div className="catalog-offer-actions">
         <button className="catalog-choose" disabled={workspace.busy || !offer.restaurant.isOpen}
-          onClick={() => { if (!workspace.user) onAuth(); else void workspace.addDish(offer.id); }}>Add to cart</button>
+          onClick={() => void workspace.addDish(offer.id)}>Add to cart</button>
         <button className="text-action" onClick={() => onOpenRestaurant(offer.restaurant.id)}>Full menu</button>
-        <WishlistButton dishId={offer.id} workspace={workspace} onAuth={onAuth} />
+        <WishlistButton dishId={offer.id} workspace={workspace} />
       </div>
     </article>)}</div>
   </>;
@@ -67,10 +69,10 @@ function DishComparison({ name, offers, loading, error, sort, onSort, onBack, wo
 
 export type SelectedCatalogDish = { key: string; name: string };
 
-export function CatalogDishBrowser({ city, vegType, cuisine, workspace, onAuth, onOpenRestaurant,
+export function CatalogDishBrowser({ city, vegType, cuisine, workspace, onOpenRestaurant,
   query, initialQuery = "", searchScope, onClearScope, selected, onSelect, onNavigate }: {
   city: string; vegType: string; cuisine: string;
-  workspace: Workspace; onAuth: () => void; onOpenRestaurant: (id: string) => void; initialQuery?: string;
+  workspace: Workspace; onOpenRestaurant: (id: string) => void; initialQuery?: string;
   query: string; selected: SelectedCatalogDish | null; onSelect: (dish: SelectedCatalogDish | null) => void;
   onNavigate: () => void;
   searchScope?: string; onClearScope?: () => void;
@@ -99,10 +101,9 @@ export function CatalogDishBrowser({ city, vegType, cuisine, workspace, onAuth, 
   </button>;
   if (selected) return <>{voiceFilter}<DishComparison name={selected.name} offers={matches.data?.offers} loading={matches.loading}
     error={matches.error} sort={sort} onSort={setSort} onBack={() => { onSelect(null); onNavigate(); }}
-    workspace={workspace} onAuth={onAuth} onOpenRestaurant={onOpenRestaurant} /></>;
+    workspace={workspace} onOpenRestaurant={onOpenRestaurant} /></>;
   return <>
     {voiceFilter}
-    {!workspace.user && <p className="catalog-hint">Sign in to filter by your diet and allergens.</p>}
     <div className="list-caption"><span>DISHES</span><span>{list.data ? list.data.total + " matches" : ""}</span></div>
     {list.loading && <p className="empty-text" role="status">Loading dishes…</p>}
     {list.error && <p className="inline-error" role="alert">{list.error}</p>}
@@ -111,7 +112,7 @@ export function CatalogDishBrowser({ city, vegType, cuisine, workspace, onAuth, 
     </p>}
     {list.data && !list.data.groups.length && <p className="empty-text">No dishes match these filters.</p>}
     <div className="catalog-dish-list">{list.data?.groups.map((group) =>
-      <DishGroupCard key={group.key} group={group} workspace={workspace} onAuth={onAuth}
+      <DishGroupCard key={group.key} group={group} workspace={workspace}
         onChoose={() => { setSort("rating"); onSelect(group); }} />)}</div>
     {list.data && (page > 1 || page * list.data.pageSize < list.data.total) && <div className="catalog-pagination">
       <button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>

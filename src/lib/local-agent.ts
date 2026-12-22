@@ -208,7 +208,7 @@ export async function runLocalAgent(
           (/\bspicy\b/i.test(text) ? dish.spiceLevel * 2 : 0);
         candidates.push({
           card: { dishId: dish.id, name: dish.name, restaurantId: r.id, restaurantName: r.name,
-            cuisine: r.cuisine, price: dish.price, prepMinutes: dish.prepMinutes, rating: dish.rating,
+            cuisine: r.cuisine, price: dish.price, prepMinutes: dish.prepMinutes, rating: dish.rating, vegType: dish.vegType,
             canAdd: r.city === user.city, trust: dishTrust(dish, budget,
               contextualScore(dish.name, context) > 0 && language === "en-IN"
                 ? `Fits your preferences and budget, with a good match for ${context.period}.` : undefined) },

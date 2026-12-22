@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Modal } from "./Modal";
 import { Icon } from "./Icon";
 import { GoogleMark } from "./GoogleMark";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo-account";
 
-export function AuthModal({ workspace, demoEnabled, onClose, initialError = "" }: {
-  workspace: Workspace; demoEnabled: boolean; onClose: () => void; initialError?: string;
+export function AuthForm({ workspace, demoEnabled }: {
+  workspace: Workspace; demoEnabled: boolean;
 }) {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -16,7 +15,7 @@ export function AuthModal({ workspace, demoEnabled, onClose, initialError = "" }
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
-  const [failed, setFailed] = useState(initialError);
+  const [failed, setFailed] = useState("");
 
   function switchMode(next: "login" | "signup") {
     setMode(next); setFailed(""); setPassword(""); setShowPassword(false);
@@ -24,17 +23,16 @@ export function AuthModal({ workspace, demoEnabled, onClose, initialError = "" }
   async function submit(e: FormEvent) {
     e.preventDefault(); setFailed("");
     if (mode === "signup" && !name.trim()) { setFailed("Enter your full name to create an account."); return; }
-    if (await workspace.authenticate(email, password, mode === "signup" ? name.trim() : undefined, address)) onClose();
-    else setFailed(mode === "signup" ? "Could not create your account. Check your details and try again." :
+    if (!await workspace.authenticate(email, password, mode === "signup" ? name.trim() : undefined, address)) {
+      setFailed(mode === "signup" ? "Could not create your account. Check your details and try again." :
       "Could not sign in. Check your email and password and try again.");
+    }
   }
   async function signInAsDemo() {
     setFailed("");
-    if (await workspace.authenticate(DEMO_EMAIL, DEMO_PASSWORD)) onClose();
-    else setFailed("Could not open the demo account.");
+    if (!await workspace.authenticate(DEMO_EMAIL, DEMO_PASSWORD)) setFailed("Could not open the demo account.");
   }
-  return <Modal title="Sign in to Twiggy Genie" subtitle="Your preferences and orders stay with your account."
-    variant="auth" onClose={onClose}>
+  return <>
     <div className="segmented auth-tabs" aria-label="Account access">
       <button type="button" aria-pressed={mode === "login"} className={mode === "login" ? "active" : ""}
         onClick={() => switchMode("login")}>Sign in</button>
@@ -46,9 +44,11 @@ export function AuthModal({ workspace, demoEnabled, onClose, initialError = "" }
         onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>}
       <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
         autoComplete="email" placeholder="you@example.com" /></label>
-      <label>Password
-        <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+      <div className="auth-password">
+        <label htmlFor="auth-password">Password</label>
+        <div className="password-field">
           <input
+            id="auth-password"
             type={showPassword ? "text" : "password"}
             required
             minLength={mode === "signup" ? 8 : 1}
@@ -56,25 +56,13 @@ export function AuthModal({ workspace, demoEnabled, onClose, initialError = "" }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            style={{ width: "100%", paddingRight: "2.5rem" }}
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
             title={showPassword ? "Hide password" : "Show password"}
-            style={{
-              position: "absolute",
-              right: "0.65rem",
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              color: "inherit",
-              opacity: 0.75,
-            }}
           >
             {showPassword ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -90,7 +78,7 @@ export function AuthModal({ workspace, demoEnabled, onClose, initialError = "" }
             )}
           </button>
         </div>
-      </label>
+      </div>
       {mode === "signup" && <label>Delivery Address (optional)
         <input maxLength={500} autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)}
           placeholder="Flat, street or area" /></label>}
@@ -103,5 +91,5 @@ export function AuthModal({ workspace, demoEnabled, onClose, initialError = "" }
       {demoEnabled && <button className="button button-quiet full demo-button" type="button" disabled={workspace.busy}
         onClick={() => void signInAsDemo()}><Icon name="sparkle" /> Use Demo Account</button>}
     </div>
-  </Modal>;
+  </>;
 }

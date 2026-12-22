@@ -8,9 +8,10 @@ import { api } from "@/lib/client-api";
 import { Icon } from "./Icon";
 import { CatalogDishBrowser, type SelectedCatalogDish } from "./CatalogDishBrowser";
 import { CatalogFilters } from "./CatalogFilters";
+import { DishDietBadge, DishRating } from "./DishBadges";
 
-export function CatalogExplorer({ restaurants, workspace, onAuth, catalogSearch = null }: {
-  restaurants: CatalogRestaurant[]; workspace: Workspace; onAuth: () => void;
+export function CatalogExplorer({ restaurants, workspace, catalogSearch = null }: {
+  restaurants: CatalogRestaurant[]; workspace: Workspace;
   catalogSearch?: { query: string; scope?: string; revision: number } | null;
 }) {
   const [tab, setTab] = useState<"restaurants" | "menu">("restaurants");
@@ -140,7 +141,7 @@ export function CatalogExplorer({ restaurants, workspace, onAuth, catalogSearch 
           city={city} vegType={vegType} cuisine={cuisine} query={allMenuQuery} initialQuery={catalogSearch?.query ?? ""}
           searchScope={searchScope} onClearScope={() => setClearedScope(catalogSearch)}
           selected={selectedDish} onSelect={(dish) => { setDishSelection(dish ? { search: catalogSearch, dish } : null); scrollToTop(); }}
-          workspace={workspace} onAuth={onAuth} onOpenRestaurant={openRestaurant} onNavigate={scrollToTop} /> : <>
+          workspace={workspace} onOpenRestaurant={openRestaurant} onNavigate={scrollToTop} /> : <>
           <div className="catalog-menu-nav">
             <button className="catalog-pill" onClick={allDishes}>← All dishes</button>
             <button className="text-action" onClick={() => changeTab("restaurants")}>Restaurants</button>
@@ -149,14 +150,14 @@ export function CatalogExplorer({ restaurants, workspace, onAuth, catalogSearch 
           {error && <p className="inline-error" role="alert">{error}</p>}
           {!menu && !error && <p className="empty-text" role="status">Loading menu…</p>}
           {menu && !menuDishes.length && <p className="empty-text">No dishes match these filters.</p>}
-          <div className="catalog-dish-list">{menuDishes.map((d) => <article className="catalog-dish-card" key={d.id}>
+          <div className="catalog-dish-list">{menuDishes.map((d) => <article className="catalog-dish-card dish-card" key={d.id}>
             <strong>{d.name}</strong><div className="catalog-dish-price">₹{d.price}</div>
-            <div className="catalog-tags"><span>{d.vegType === "veg" ? "Veg" : d.vegType === "egg" ? "Egg" : "Non-veg"}</span>
-              {d.jainFriendly && <span>Jain-friendly</span>}</div>
-            <p className="catalog-dish-meta">{activeRestaurant.name} · ★ {d.rating.toFixed(1)} · {d.prepMinutes} min prep</p>
+            <div className="dish-badge-row"><DishDietBadge type={d.vegType} /><DishRating rating={d.rating} />
+              {d.jainFriendly && <span className="catalog-tags"><span>Jain-friendly</span></span>}</div>
+            <p className="catalog-dish-meta">{activeRestaurant.name} · {d.prepMinutes} min prep</p>
             {!!d.allergens.length && <p className="catalog-dish-meta">Contains {d.allergens.join(", ")}</p>}
             <button className="catalog-add" disabled={workspace.busy || !activeRestaurant.isOpen}
-              aria-label={"Add " + d.name} onClick={() => { if (!workspace.user) onAuth(); else void workspace.addDish(d.id); }}>+ Add</button>
+              aria-label={"Add " + d.name} onClick={() => void workspace.addDish(d.id)}>+ Add</button>
           </article>)}</div>
         </>}
       </div>

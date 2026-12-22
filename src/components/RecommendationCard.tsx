@@ -5,15 +5,17 @@ import type { Recommendation } from "@/lib/ui-types";
 import { Icon } from "./Icon";
 import type { Workspace } from "@/hooks/useWorkspace";
 import { WishlistButton } from "./WishlistButton";
+import { DishDietBadge, DishRating } from "./DishBadges";
 
-export function RecommendationCard({ recommendation: r, busy, onAdd, workspace, onAuth }: {
+export function RecommendationCard({ recommendation: r, busy, onAdd, workspace }: {
   recommendation: Recommendation; busy: boolean; onAdd: (dishId: string) => Promise<unknown>;
-  workspace: Workspace; onAuth: () => void;
+  workspace: Workspace;
 }) {
   const [added, setAdded] = useState(false);
-  return <div className="recommendation-card">
+  return <div className="recommendation-card dish-card">
     <div className="recommendation-heading"><strong>{r.name}</strong><strong>₹{r.price}</strong></div>
     <p>{r.restaurantName} · {r.cuisine}</p>
+    <div className="dish-badge-row">{r.vegType && <DishDietBadge type={r.vegType} />}<DishRating rating={r.rating} /></div>
     {r.trust && <>
       <div className="trust-badges">
         <span>{r.trust.vegVerified ? "Veg Verified" : "Diet Verified"}</span>
@@ -24,11 +26,11 @@ export function RecommendationCard({ recommendation: r, busy, onAdd, workspace, 
       <p className="trust-why"><strong>Why Genie picked this</strong> · {r.trust.why}</p>
     </>}
     <div className="recommendation-footer">
-      <span><Icon name="clock" /> {r.prepMinutes} min prep · {r.rating.toFixed(1)} ★</span>
+      <span><Icon name="clock" /> {r.prepMinutes} min prep</span>
       <button className="button button-primary" disabled={busy || !r.canAdd} onClick={async () => {
         if (await onAdd(r.dishId)) setAdded(true);
       }}>{!r.canAdd ? "Outside your city" : added ? "Add again" : "Add to cart"}</button>
     </div>
-    <WishlistButton dishId={r.dishId} workspace={workspace} onAuth={onAuth} />
+    <WishlistButton dishId={r.dishId} workspace={workspace} />
   </div>;
 }

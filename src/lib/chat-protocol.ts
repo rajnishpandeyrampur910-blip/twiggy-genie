@@ -15,6 +15,7 @@ export const chatRequestSchema = z.strictObject({
 export const recommendationSchema = z.strictObject({
   dishId: z.string(), name: z.string(), restaurantId: z.string(), restaurantName: z.string(),
   cuisine: z.string(), price: z.number().int().positive(), prepMinutes: z.number().int().positive(),
+  vegType: z.enum(["veg", "egg", "nonveg"]).optional(),
   rating: z.number(), canAdd: z.boolean(), trust: dishTrustSchema.optional(),
 });
 export const cancellationQuoteSchema = z.strictObject({

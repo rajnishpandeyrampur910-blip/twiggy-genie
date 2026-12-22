@@ -1,8 +1,8 @@
 # Twiggy Genie
 
-Twiggy Genie is a food discovery and ordering workspace built with Next.js, TypeScript and Prisma. Gemini 2.5 Flash helps customers find meals and manage a cart. The same commerce service powers the web app, REST API and authenticated MCP endpoint.
+Twiggy Genie is a food discovery and ordering workspace built with Next.js, TypeScript and Prisma. It uses SQLite locally and supports PostgreSQL on Neon for deployment. Gemini 2.5 Flash helps customers find meals and manage a cart. The same commerce service powers the web app, REST API and authenticated MCP endpoint.
 
-## What it does
+## Features
 
 - Finds meals using a customer's city, diet, allergens and budget. The server checks these constraints again when items are added or an order is previewed.
 - Browses restaurants and dishes in Catalog Explorer, with filters, restaurant comparisons and a direct add-to-cart action.
@@ -33,7 +33,7 @@ scripts/               Evaluation, build and integration checks
 
 The profile supplies constraints to chat and catalog queries. Gemini requests actions through the same services used by REST and MCP, so a model response cannot bypass the checks. See [ARCHITECTURE.md](ARCHITECTURE.md) for the request lifecycle.
 
-## Run locally
+## Setup / Installation
 
 Use Node.js 22 and npm. From the repository root
 
@@ -53,7 +53,15 @@ On macOS or Linux, use `cp .env.example .env.local`. Generate a session secret a
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Keep `DATABASE_URL="file:./dev.db"` for local SQLite. Set `GEMINI_API_KEY` to use Gemini, or leave it blank to use the local catalog agent.
+Set these values in `.env.local` and keep the file out of source control.
+
+```dotenv
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="your-generated-secret"
+GEMINI_API_KEY=
+```
+
+Set `GEMINI_API_KEY` to use Gemini, or leave it blank to use the local catalog agent. PostgreSQL and optional sign-in settings are described in `.env.example`.
 
 ```sh
 npx prisma db push
@@ -62,6 +70,12 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The local seed creates `demo@twiggy.in` with password `Demo@1234`, plus 120 restaurants and 3,000 dishes. The demo account is disabled in production unless explicitly enabled.
+
+## Usage
+
+Sign in with the demo account or create an account, then set your city, diet, allergens and budget in your profile. Ask Genie for a meal or browse restaurants and dishes in Catalog Explorer. Add dishes from one restaurant, review the cart and confirm the order in the preview. The order tracker shows its simulated progress.
+
+The same account can connect an external tool through MCP. See [Connect an MCP client](#connect-an-mcp-client) for configuration examples.
 
 With the development server running, use a second terminal for the evaluation.
 

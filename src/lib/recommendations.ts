@@ -15,7 +15,8 @@ export async function recommendDishes(user: UserContext, ids: string[]): Promise
     return { dishId: dish.id, name, restaurantId: dish.restaurantId,
       restaurantName: sanitizeCatalogName(dish.restaurant.name, "Restaurant " + dish.restaurantId),
       cuisine: sanitizeCatalogName(dish.restaurant.cuisine, "Cuisine"), price: dish.price, prepMinutes: dish.prepMinutes,
-      rating: dish.rating, canAdd: dish.restaurant.city === user.city, trust: dishTrust({ ...dish, name }, user.defaultBudget) };
+      rating: dish.rating, vegType: dish.vegType, canAdd: dish.restaurant.city === user.city,
+      trust: dishTrust({ ...dish, name }, user.defaultBudget) };
   });
   return { recommendations };
 }
